@@ -115,16 +115,15 @@ if [ "${1:-}" = "--update" ]; then
   exit 0
 fi
 
-# Preload emulator to trap LSE instructions
-export LD_PRELOAD="$AGY_PROOT_HOME/lib/liblse_emu_all.so"
-
 # Optimal environment tweaks
 export GODEBUG=netdns=go
 export GOGC=200
 export MALLOC_ARENA_MAX=2
 
-# Execute the engine
-exec "$ENGINE_STAGE" "$@"
+# Execute the engine using the dynamic loader to preload the library only for the engine itself
+exec /lib/ld-linux-aarch64.so.1 \
+  --preload "$AGY_PROOT_HOME/lib/liblse_emu_all.so" \
+  "$ENGINE_STAGE" "$@"
 EOF
 
 chmod +x "$LAUNCHER"
