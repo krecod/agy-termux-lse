@@ -8,7 +8,7 @@ A surgical userspace patching utility and runtime wrapper designed to run the An
 
 ---
 
-## Antigravity CLI Stable Version: 1.0.10
+## Antigravity CLI Stable Version: 1.0.16
 ## Requirements
 
 The patch scripts check for and automatically install these dependencies in Termux:

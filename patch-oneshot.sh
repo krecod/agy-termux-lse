@@ -221,7 +221,7 @@ echo "[4/7] Applying binary patches to agy engine..."
 
 ENGINE_STAGE="$AGY_HOME/bin/agy.engine"
 ENGINE_PATCH="$AGY_HOME/bin/agy.engine.patch"
-ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.10/antigravity-termux-standalone.tar.gz"
+ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
 
 resolve_engine() {
   if [ -n "${1:-}" ] && [ -f "$1" ]; then
@@ -776,7 +776,7 @@ if [ "${1:-}" = "--update" ]; then
   echo "Fetching and patching the latest engine from wallentx..."
   ENGINE_STAGE="$AGY_HOME/bin/agy.engine"
   ENGINE_PATCH="$AGY_HOME/bin/agy.engine.patch"
-  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.10/antigravity-termux-standalone.tar.gz"
+  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
 
   TEMP_TAR="$AGY_HOME/bin/wallentx.tar.gz"
   mkdir -p "$AGY_HOME/bin"

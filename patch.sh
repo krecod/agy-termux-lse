@@ -119,7 +119,7 @@ echo "[4/7] Applying binary patches to agy engine..."
 
 ENGINE_STAGE="$AGY_HOME/bin/agy.engine"
 ENGINE_PATCH="$AGY_HOME/bin/agy.engine.patch"
-ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.10/antigravity-termux-standalone.tar.gz"
+ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
 
 INPUT_ENGINE=""
 
