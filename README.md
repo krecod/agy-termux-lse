@@ -8,11 +8,12 @@ A surgical userspace patching utility and runtime wrapper designed to run the An
 
 ---
 
-## Antigravity CLI Stable Version: 1.0.16
+## Antigravity CLI Stable Version: 1.1.14
 ## Requirements
 
 The patch scripts check for and automatically install these dependencies in Termux:
 *   **glibc** (from Termux's `glibc-repo`): Native glibc runtime package.
+*   **resolv-conf**: Dynamic Termux DNS resolver configuration package.
 *   **llvm**: Provides `llvm-objdump` used to disassemble and locate outline atomic instructions.
 *   **proot-distro**: Establishes the isolated compiler sysroot.
 *   **PRoot Distro Container**: We use **Debian** by default to compile the `SIGILL` signal-trapping emulator library (`gcc` and `libc6-dev` are automatically installed inside it).
@@ -48,7 +49,16 @@ curl -sSL https://raw.githubusercontent.com/krecod/agy-termux-lse/patch-oneshot.
 ```
 
 ### PRoot Distro Container Install
-If you prefer to compile and run `agy` directly inside your PRoot distribution (such as Debian or Ubuntu):
+
+NOTE: PRoot environments can run Google's official Antigravity CLI binary directly, so this project no longer need for a PRoot compatibility layer.
+
+If you are inside PRoot, use the official installer instead:
+
+```bash
+   curl -fsSL https://antigravity.google/cli/install.sh | bash
+```
+
+For older versions, if you prefer to compile and run `agy` directly inside your PRoot distribution (such as Debian or Ubuntu):
 
 1. **Log in to your PRoot container:**
    ```bash
@@ -99,7 +109,7 @@ All files are now modularized and organized directly in the root of the reposito
 | **`patch-proot.sh`** | Setup and installation script to configure and run agy inside a PRoot Debian/Ubuntu environment. |
 | **`agy.sh`** | The runtime wrapper script (copied to `$AGY_HOME/agy.sh`) featuring glibc auto-healing. |
 | **`lse_emu_all.c`** | C source code for the `SIGILL` instruction signals emulator. |
-| **`patch_engine.py`** | Modifies the engine binary to bypass early bootstrap instructions and route resolv.conf to fd 10. |
+| **`patch_engine.py`** | Modifies the engine binary to bypass early bootstrap instructions and downgrade LDAPR. |
 | **`patch_lse_guards.py`** | Disables outline atomics branching pathways within Glibc loader/library binaries. |
 
 ---
@@ -113,4 +123,3 @@ All files are now modularized and organized directly in the root of the reposito
 ##  License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-

@@ -37,7 +37,7 @@ echo "[3/5] Applying binary patches to agy engine..."
 # Locate input engine
 
 ENGINE_STAGE="$AGY_PROOT_HOME/bin/agy.engine"
-ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
+ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.1.14/antigravity-termux-standalone.tar.gz"
 
 INPUT_ENGINE=""
 
@@ -102,7 +102,7 @@ ENGINE_STAGE="$AGY_PROOT_HOME/bin/agy.engine"
 # Check for manual engine update request
 if [ "${1:-}" = "--update" ]; then
   echo "Fetching the latest engine from wallentx..."
-  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
+  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/latest/download/antigravity-termux-standalone.tar.gz"
 
   TEMP_TAR="$AGY_PROOT_HOME/bin/wallentx.tar.gz"
   mkdir -p "$AGY_PROOT_HOME/bin"
@@ -116,7 +116,7 @@ if [ "${1:-}" = "--update" ]; then
 fi
 
 # Optimal environment tweaks
-export GODEBUG=netdns=go
+export GODEBUG=netdns=cgo
 export GOGC=200
 export MALLOC_ARENA_MAX=2
 

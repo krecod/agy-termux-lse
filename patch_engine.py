@@ -6,24 +6,6 @@ def patch_engine(engine_path):
     p = Path(engine_path)
     data = bytearray(p.read_bytes())
 
-    # Redirect resolver access to an inherited file descriptor.
-    old_resolv = b"/etc/resolv.conf"
-    new_resolv = b"/proc/self/fd/10"
-
-    dns_offsets = []
-    start = 0
-    while True:
-        idx = data.find(old_resolv, start)
-        if idx < 0:
-            break
-        dns_offsets.append(idx)
-        start = idx + 1
-
-    print(f"Found {len(dns_offsets)} resolv path string occurrences to replace.")
-    for offset in dns_offsets:
-        data[offset:offset+16] = new_resolv
-        print(f"Patched resolv path at offset {hex(offset)}")
-
     # Replace an early LSE-dependent bootstrap instruction.
     bootstrap_offset = 0x742c15c
     old_bootstrap = bytes.fromhex("0801e9f8")  # ldaddal x9, x8, [x8]

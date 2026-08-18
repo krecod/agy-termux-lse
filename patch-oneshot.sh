@@ -14,7 +14,7 @@ echo "Antigravity CLI Non-LSE Patcher & Setup"
 
 # Environment Checks
 
-echo "[1/7] Verifying environment..."
+echo "[1/6] Verifying environment..."
 
 if [ ! -d "$GLIBC_DIR" ]; then
   echo "Warning: Glibc environment not found at $GLIBC_DIR"
@@ -28,6 +28,11 @@ if [ ! -d "$GLIBC_DIR" ]; then
   echo "Error: Glibc installation failed or not found at $GLIBC_DIR."
   echo "Run: pkg install glibc"
   exit 1
+fi
+
+if [ ! -f "$TERMUX_PREFIX/etc/resolv.conf" ]; then
+  echo "Installing resolv-conf package in Termux..."
+  pkg install -y resolv-conf || true
 fi
 
 if ! command -v llvm-objdump >/dev/null 2>&1; then
@@ -58,7 +63,7 @@ echo "Environment verified successfully!"
 
 # Library Directories
 
-echo "[2/7] Preparing library directory shims"
+echo "[2/6] Preparing library directory shims"
 
 mkdir -p "$AGY_HOME/bin"
 mkdir -p "$AGY_HOME/lib"
@@ -94,7 +99,7 @@ echo "Writable library files copied to lib-nolse!"
 
 # Patch Glibc Outline Atomics
 
-echo "[3/7] Patching glibc outline atomic checks..."
+echo "[3/6] Patching glibc outline atomic checks..."
 
 # Embed patch_lse_guards.py inside script
 
@@ -215,13 +220,13 @@ echo "Dynamic loader and libc outline atomic checks patched successfully!"
 
 # Patch Engine Binary
 
-echo "[4/7] Applying binary patches to agy engine..."
+echo "[4/6] Applying binary patches to agy engine..."
 
 # Locate input engine
 
 ENGINE_STAGE="$AGY_HOME/bin/agy.engine"
 ENGINE_PATCH="$AGY_HOME/bin/agy.engine.patch"
-ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
+ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.1.14/antigravity-termux-standalone.tar.gz"
 
 resolve_engine() {
   if [ -n "${1:-}" ] && [ -f "$1" ]; then
@@ -269,24 +274,6 @@ from pathlib import Path
 def patch_engine(engine_path):
     p = Path(engine_path)
     data = bytearray(p.read_bytes())
-
-    # Redirect resolver access to an inherited file descriptor.
-    old_resolv = b"/etc/resolv.conf"
-    new_resolv = b"/proc/self/fd/10"
-
-    dns_offsets = []
-    start = 0
-    while True:
-        idx = data.find(old_resolv, start)
-        if idx < 0:
-            break
-        dns_offsets.append(idx)
-        start = idx + 1
-
-    print(f"Found {len(dns_offsets)} resolv path string occurrences to replace.")
-    for offset in dns_offsets:
-        data[offset:offset+16] = new_resolv
-        print(f"Patched resolv path at offset {hex(offset)}")
 
     # Replace an early LSE-dependent bootstrap instruction.
     bootstrap_offset = 0x742c15c
@@ -355,7 +342,7 @@ echo "Engine binary patches applied successfully!"
 
 # Generate and Compile userspace Signal Emulator
 
-echo "[5/7] Generating and compiling userspace SIGILL LSE emulator..."
+echo "[5/6] Generating and compiling userspace SIGILL LSE emulator..."
 
 cat << 'EOF' > "$AGY_HOME/lse_emu_all.c"
 #define _GNU_SOURCE
@@ -732,26 +719,10 @@ proot-distro login "$CONTAINER" --shared-tmp -- gcc -shared -fPIC -O2 -march=arm
 
 echo "SIGILL trap library compiled successfully!"
 
-# Setup Resolv Config
-
-echo 
-echo "[6/7] Preparing DNS resolv.conf Configuration..."
-
-if [ -f "$TERMUX_PREFIX/etc/resolv.conf" ]; then
-  cp -f "$TERMUX_PREFIX/etc/resolv.conf" "$AGY_HOME/resolv.conf"
-else
-  cat > "$AGY_HOME/resolv.conf" << 'DNS'
-nameserver 1.1.1.1
-nameserver 8.8.8.8
-DNS
-fi
-
-echo "resolv.conf generated at $AGY_HOME/resolv.conf."
-
 # Create Launcher and Symlinks
 
 echo 
-echo "[7/7] Creating agy Launcher..."
+echo "[6/6] Creating agy Launcher..."
 
 # Create agy launcher
 
@@ -776,7 +747,7 @@ if [ "${1:-}" = "--update" ]; then
   echo "Fetching and patching the latest engine from wallentx..."
   ENGINE_STAGE="$AGY_HOME/bin/agy.engine"
   ENGINE_PATCH="$AGY_HOME/bin/agy.engine.patch"
-  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
+  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/latest/download/antigravity-termux-standalone.tar.gz"
 
   TEMP_TAR="$AGY_HOME/bin/wallentx.tar.gz"
   mkdir -p "$AGY_HOME/bin"
@@ -835,18 +806,11 @@ export LD_PRELOAD=""
 unset LD_LIBRARY_PATH
 
 export SSL_CERT_FILE="$TERMUX_PREFIX/etc/tls/cert.pem"
-export GODEBUG=netdns=go
+export GODEBUG=netdns=cgo
 export GOGC=200
 export MALLOC_ARENA_MAX=2
 
 export LSE_PROBE_LOG="$AGY_HOME/lse_probe.log"
-
-# DNS workaround for patched /proc/self/fd/10 resolver path.
-
-if [ ! -f "$AGY_HOME/resolv.conf" ]; then
-  cp "$TERMUX_PREFIX/etc/resolv.conf" "$AGY_HOME/resolv.conf" 2>/dev/null || true
-fi
-exec 10<"$AGY_HOME/resolv.conf"
 
 exec "$LOADER_NOLSE" \
   --library-path "$LIB_NOLSE" \

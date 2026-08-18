@@ -15,7 +15,7 @@ echo "Antigravity CLI Non-LSE Patcher & Setup"
 
 # Environment Checks
 
-echo "[1/7] Verifying environment..."
+echo "[1/6] Verifying environment..."
 
 if [ ! -d "$GLIBC_DIR" ]; then
   echo "Warning: Glibc environment not found at $GLIBC_DIR"
@@ -29,6 +29,11 @@ if [ ! -d "$GLIBC_DIR" ]; then
   echo "Error: Glibc installation failed or not found at $GLIBC_DIR."
   echo "Run: pkg install glibc"
   exit 1
+fi
+
+if [ ! -f "$TERMUX_PREFIX/etc/resolv.conf" ]; then
+  echo "Installing resolv-conf package in Termux..."
+  pkg install -y resolv-conf || true
 fi
 
 if ! command -v llvm-objdump >/dev/null 2>&1; then
@@ -59,7 +64,7 @@ echo "Environment verified successfully!"
 
 # Library Directories
 
-echo "[2/7] Preparing library directory shims..."
+echo "[2/6] Preparing library directory shims..."
 
 mkdir -p "$AGY_HOME/bin"
 mkdir -p "$AGY_HOME/lib"
@@ -95,7 +100,7 @@ echo "Writable library files copied to lib-nolse!"
 
 # Patch Glibc Outline Atomics
 
-echo "[3/7] Patching glibc outline atomic checks..."
+echo "[3/6] Patching glibc outline atomic checks..."
 
 # Copy patch_lse_guards.py from repository
 cp "$SCRIPT_DIR/patch_lse_guards.py" "$AGY_HOME/patch_lse_guards.py"
@@ -113,13 +118,13 @@ echo "Dynamic loader and libc outline atomic checks patched successfully!"
 
 # Patch Engine Binary
 
-echo "[4/7] Applying binary patches to agy engine..."
+echo "[4/6] Applying binary patches to agy engine..."
 
 # Locate input engine
 
 ENGINE_STAGE="$AGY_HOME/bin/agy.engine"
 ENGINE_PATCH="$AGY_HOME/bin/agy.engine.patch"
-ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
+ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.1.14/antigravity-termux-standalone.tar.gz"
 
 INPUT_ENGINE=""
 
@@ -159,7 +164,7 @@ echo "Engine binary patches applied successfully!"
 
 # Generate and Compile userspace Signal Emulator
 
-echo "[5/7] Generating and compiling userspace SIGILL LSE emulator..."
+echo "[5/6] Generating and compiling userspace SIGILL LSE emulator..."
 
 # Copy lse_emu_all.c from repository
 cp "$SCRIPT_DIR/lse_emu_all.c" "$AGY_HOME/lse_emu_all.c"
@@ -177,26 +182,10 @@ proot-distro login "$CONTAINER" --shared-tmp -- gcc -shared -fPIC -O2 -march=arm
 
 echo "SIGILL trap library compiled successfully!"
 
-# Setup Resolv Config
-
-echo 
-echo "[6/7] Preparing DNS resolv.conf Configuration..."
-
-if [ -f "$TERMUX_PREFIX/etc/resolv.conf" ]; then
-  cp -f "$TERMUX_PREFIX/etc/resolv.conf" "$AGY_HOME/resolv.conf"
-else
-  cat > "$AGY_HOME/resolv.conf" << 'DNS'
-nameserver 1.1.1.1
-nameserver 8.8.8.8
-DNS
-fi
-
-echo "resolv.conf generated at $AGY_HOME/resolv.conf."
-
 # Create Launcher and Symlinks
 
 echo 
-echo "[7/7] Creating agy Launcher..."
+echo "[6/6] Creating agy Launcher..."
 
 # Copy agy launcher from repository
 cp "$SCRIPT_DIR/agy.sh" "$AGY_HOME/agy.sh"

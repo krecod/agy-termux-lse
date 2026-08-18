@@ -18,7 +18,7 @@ if [ "${1:-}" = "--update" ]; then
   echo "Fetching and patching the latest engine from wallentx..."
   ENGINE_STAGE="$AGY_HOME/bin/agy.engine"
   ENGINE_PATCH="$AGY_HOME/bin/agy.engine.patch"
-  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/download/v1.0.16/antigravity-termux-standalone.tar.gz"
+  ENGINE_URL="https://github.com/wallentx/antigravity-cli-termux/releases/latest/download/antigravity-termux-standalone.tar.gz"
 
   TEMP_TAR="$AGY_HOME/bin/wallentx.tar.gz"
   mkdir -p "$AGY_HOME/bin"
@@ -77,18 +77,11 @@ export LD_PRELOAD=""
 unset LD_LIBRARY_PATH
 
 export SSL_CERT_FILE="$TERMUX_PREFIX/etc/tls/cert.pem"
-export GODEBUG=netdns=go
+export GODEBUG=netdns=cgo
 export GOGC=200
 export MALLOC_ARENA_MAX=2
 
 export LSE_PROBE_LOG="$AGY_HOME/lse_probe.log"
-
-# DNS workaround for patched /proc/self/fd/10 resolver path.
-
-if [ ! -f "$AGY_HOME/resolv.conf" ]; then
-  cp "$TERMUX_PREFIX/etc/resolv.conf" "$AGY_HOME/resolv.conf" 2>/dev/null || true
-fi
-exec 10<"$AGY_HOME/resolv.conf"
 
 exec "$LOADER_NOLSE" \
   --library-path "$LIB_NOLSE" \
