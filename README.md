@@ -1,5 +1,10 @@
 # Antigravity CLI in Termux for Non-LSE device Patch
 
+> [NOTE]
+> With the latest version of Antigravity CLI 1.2.15, agy now runs natively on Android via Termux without any patch or PRoot and this works even for non-LSE devices!
+>
+> Install: `curl -fsSL antigravity.google/cli/install.sh | bash`
+
 A surgical userspace patching utility and runtime wrapper designed to run the Antigravity engine natively on older ARMv8-A devices in Termux. This project bypasses the hardware requirement for ARMv8.1 Large System Extensions (LSE) atomics without the massive performance overhead of full QEMU system emulation.
 
 > [WARNING]
@@ -8,7 +13,7 @@ A surgical userspace patching utility and runtime wrapper designed to run the An
 
 ---
 
-## Antigravity CLI Stable Version: 1.1.14
+## Antigravity CLI Last Tested Stable Version: 1.1.14
 ## Requirements
 
 The patch scripts check for and automatically install these dependencies in Termux:
